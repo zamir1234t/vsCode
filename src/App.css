@@ -13,10 +13,10 @@ body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   background: #1e1e1e;
 }
-
 
 .toolbar {
   padding: 12px;
@@ -42,7 +42,7 @@ body {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.2s;
-  min-height: 44px; 
+  min-height: 44px;
 }
 
 .btn:active {
@@ -56,7 +56,6 @@ body {
 .btn-danger {
   background: #da3633;
 }
-
 
 .workspace {
   flex: 1;
@@ -78,7 +77,7 @@ body {
   color: #e6edf3;
   padding: 16px;
   overflow: auto;
-  font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-family: "Monaco", "Menlo", "Consolas", monospace;
   font-size: 13px;
   line-height: 1.5;
   border: none;
@@ -86,30 +85,29 @@ body {
   word-break: break-word;
 }
 
-
 @media (max-width: 768px) {
   .toolbar {
     padding: 8px;
     gap: 8px;
   }
-  
+
   .btn {
     padding: 12px 16px;
     font-size: 16px; /* Крупнее шрифт на мобильных */
     flex: 1; /* Кнопки растягиваются */
   }
-  
+
   .workspace {
     flex-direction: column;
   }
-  
+
   .editor-pane {
     border-right: none;
     border-bottom: 1px solid #3e3e42;
     height: 60%; /* Редактор занимает больше места */
     min-height: 200px;
   }
-  
+
   .console-pane {
     width: 100%;
     height: 40%;
@@ -123,11 +121,11 @@ body {
   .editor-pane {
     height: 55%;
   }
-  
+
   .console-pane {
     height: 45%;
   }
-  
+
   .btn {
     font-size: 14px;
     padding: 10px 12px;
@@ -139,16 +137,233 @@ body {
   /* .workspace {
     flex-direction: row;
   } */
-  
+
   .editor-pane {
     height: 100%;
     width: 60%;
     border-bottom: none;
     border-right: 1px solid #3e3e42;
   }
-  
+
   /* .console-pane {
     height: 100%;
     width: 40%;
   } */
+}
+/* Для AI подсказок */
+.ghost-inline {
+  color: #888;
+  font-style: italic;
+  pointer-events: none;
+}
+
+/* Склад */
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 0; /* Закрыта */
+  height: 100%;
+  background: #1e1e1e;
+  z-index: 9999;
+  transition: 0.3s;
+  overflow: hidden;
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.5);
+}
+
+.sidebar.open {
+  width: 500px; /* Ширина открытого склада */
+}
+
+.sidebar-content {
+  padding: 60px 20px;
+  color: white;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 30px;
+  background: none;
+  border: none;
+  color: #ccc;
+  cursor: pointer;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+}
+
+@media (max-width: 768px) {
+  .sidebar.open {
+    width: 100%;
+  }
+  .sidebar-content iframe {
+    height: 80%;
+  }
+}
+
+.app-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #1e1e1e;
+  color: white;
+  overflow: hidden;
+}
+.toolbar {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: #252526;
+  align-items: center;
+  border-bottom: 1px solid #333;
+}
+.btn {
+  background: #333;
+  color: white;
+  border: 1px solid #444;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.btn-primary {
+  background: #0e639c;
+  border: none;
+}
+.btn-danger {
+  background: #a11;
+  border: none;
+}
+
+.workspace {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+.editor-pane {
+  flex: 1;
+  height: 100%;
+}
+.console-pane {
+  width: 300px;
+  background: #1e1e1e;
+  border-left: 1px solid #333;
+  padding: 10px;
+  font-family: monospace;
+  color: #ccc;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+/* SIDEBAR (СКЛАД) */
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 100%;
+  background: #252526;
+  z-index: 1000;
+  transition: 0.3s;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar.open {
+  width: 500px;
+  border-left: 1px solid #444;
+}
+.sidebar-content {
+  padding: 60px 20px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 24px;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+/* Список внутри склада */
+.warehouse-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 15px 0;
+}
+.tag-btn {
+  background: #333;
+  color: #9cdcfe;
+  border: 1px solid #444;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.tag-btn.active {
+  background: #0e639c;
+  color: white;
+}
+
+.viewer-section {
+  flex: 1;
+  margin-top: 20px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+.warehouse-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+}
+.placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+.ghost-inline {
+  color: #777;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .sidebar.open {
+    width: 100%;
+  }
+  .workspace {
+    flex-direction: column;
+  }
+  .console-pane {
+    width: 100%;
+    height: 30%;
+    border-left: none;
+    border-top: 1px solid #333;
+  }
 }

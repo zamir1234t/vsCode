@@ -1,0 +1,29 @@
+{
+    "meta": {},
+    "data": [
+        {
+            "title": "javascript documentation",
+            "url": "https://getbootstrap.com/docs/5.3/utilities/borders/#sass-maps"
+        },
+        {
+            "title": "javascript map documentation",
+            "url": "https://developers.google.com/maps/documentation/javascript/add-google-map?hl=ru"
+        },
+        {
+            "title":"javascript map documentation",
+            "url":"https://www.geeksforgeeks.org/javascript/javascript-map/"
+        },
+        {
+            "title":"javascript filter documentation",
+            "url":"https://www.geeksforgeeks.org/javascript/javascript-array-filter-method/"
+        },
+        {
+            "title":"javascript reverse method documentation",
+            "url":"https://www.geeksforgeeks.org/javascript/reverse-an-array-in-javascript/"
+        },
+        {
+            "title":"javascript from method documentation",
+            "url":"https://www.javascripttutorial.net/array-from/"
+        }
+    ]
+}
