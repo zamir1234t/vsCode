@@ -1,33 +1,11 @@
-export const getProxyUrl = (url: string, baseOrigin = typeof window !== 'undefined' ? window.location.origin : '') => {
-  if (!url) return url;
-  const proxyBase = 'https://corsproxy.io/?';
+ // --- Функция проксирования ---
+ export const getProxyUrl = (url: string) => {
+    // Список сайтов, которые блокируют iframe
+    const blocked = ['developer.mozilla.org', 'wikipedia.org', 'google.com', 'w3schools.com', 'geeksforgeeks.org', 'stackoverflow.com'];
+    const needsProxy = blocked.some(domain => url.includes(domain));
 
-  // Не дублируем прокси
-  if (url.startsWith(proxyBase)) return url;
+    // Если ссылка уже содержит прокси, не добавляем его второй раз
+    if (url.startsWith('https://corsproxy.io/')) return url;
 
-  // Приводим относительные URL к абсолютным
-  const absolute = /^https?:\/\//i.test(url) ? url : `${baseOrigin.replace(/\/$/, '')}/${url.replace(/^\//, '')}`;
-
-  // Список доменов учебных ресурсов
-  const tutorialDomains = [
-    'w3schools.com',
-    'tutorialspoint.com',
-    'freecodecamp.org',
-    'geeksforgeeks.org',
-    'codecademy.com',
-    'learnjavascript.online',
-    'javascript.info',
-    'developer.mozilla.org'
-  ];
-
-  // Условие: либо в URL встречается 'tutorial'/'tutorials'/'lesson', либо домен в списке
-  const lower = absolute.toLowerCase();
-  const hasTutorialKeyword = /\\b(tutorial|tutorials|lesson)\\b/.test(lower);
-  const domainMatch = tutorialDomains.some(d => lower.includes(d));
-
-  if (hasTutorialKeyword || domainMatch) {
-    return `${proxyBase}${encodeURIComponent(absolute)}`;
-  }
-
-  return absolute;
-};
+    return needsProxy ? `https://corsproxy.io/?${encodeURIComponent(url)}` : url;
+  };

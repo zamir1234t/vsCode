@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import * as monaco from 'monaco-editor';
 import './App.css';
-import {getProxyUrl} from './Treasure/Treasure1'
+import { getProxyUrl } from './Treasure/Treasure1'
 import warehouseRawData from './json/Warehouse.json';
-import {  decodeFromHash } from './Treasure/Treasure2'
+import { decodeFromHash } from './Treasure/Treasure2'
+import { applyGhost } from './Treasure/suggestion';
 
 interface WarehouseItem {
   title: string;
@@ -51,7 +52,7 @@ export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [sidebarUrl, setSidebarUrl] = useState<string>('');
 
- 
+
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth <= 768);
@@ -70,6 +71,11 @@ export default function App() {
     editorRef.current = monaco.editor.create(containerRef.current!, {
       value: initialCode,
       language: 'javascript',
+      smoothScrolling: false,
+      quickSuggestions: isMobile ? false : true, 
+      scrollbar: {
+        alwaysConsumeMouseWheel: false,
+      },
       theme: 'vs-dark',
       automaticLayout: true,
       fontSize: isMobile ? 14 : 16,
@@ -77,18 +83,7 @@ export default function App() {
       wordWrap: 'on'
     });
 
-    const suggestionState = { decorationIds: [] as string[], currentText: '' };
-    const applyGhost = (text: string, pos: monaco.Position) => {
-      const col = pos.column;
-      suggestionState.decorationIds = editorRef.current!.deltaDecorations(
-        suggestionState.decorationIds,
-        text ? [{
-          range: new monaco.Range(pos.lineNumber, col, pos.lineNumber, col),
-          options: { after: { content: text, inlineClassName: 'ghost-inline' } }
-        }] : []
-      );
-      suggestionState.currentText = text;
-    };
+   
 
     editorRef.current.onDidChangeModelContent(() => {
       localStorage.setItem('draft', editorRef.current!.getValue());
@@ -102,9 +97,9 @@ export default function App() {
     });
 
     editorRef.current.addCommand(monaco.KeyCode.Tab, () => {
-      if (suggestionState.currentText) {
+      if (applyGhost && editorRef.current) {
         const pos = editorRef.current!.getPosition()!;
-        editorRef.current!.executeEdits('ai', [{ range: new monaco.Range(pos.lineNumber, pos.column, pos.lineNumber, pos.column), text: suggestionState.currentText }]);
+        editorRef.current!.executeEdits('ai', [{ range: new monaco.Range(pos.lineNumber, pos.column, pos.lineNumber, pos.column), text: applyGhost.arguments }])
         applyGhost('', editorRef.current!.getPosition()!);
       } else {
         editorRef.current!.trigger('keyboard', 'tab', {});
@@ -115,17 +110,15 @@ export default function App() {
   }, [isMobile]);
 
   const runCode = () => {
-  setOutput('');
-  if (workerRef.current) {
-    workerRef.current.terminate();
-    workerRef.current = null;
-  }
-  const w = createWorker();
-  workerRef.current = w;
-  w.onmessage = (e) => { setOutput(e.data); };
-  w.postMessage({ code: editorRef.current!.getValue(), timeout: 3000 });
-};
-
+    setOutput('');
+    workerRef.current?.terminate();
+    workerRef.current = createWorker();
+    workerRef.current.onmessage = (e) => {
+      const { type, data } = e.data;
+      setOutput(prev => prev + (type === 'error' ? 'ERR: ' : '') + data + '\n');
+    };
+    workerRef.current.postMessage({ code: editorRef.current!.getValue() });
+  };
 
   return (
     <div className="app-container">
@@ -154,7 +147,7 @@ export default function App() {
             {sidebarUrl ? (
               <>
                 <div className="viewer-header">
-                  <a href={sidebarUrl } target="_blank" rel="noreferrer">
+                  <a href={sidebarUrl} target="_blank" rel="noreferrer">
                     🔗 Открыть в новом окне
                   </a>
                 </div>
@@ -162,6 +155,7 @@ export default function App() {
                   src={sidebarUrl}
                   className="warehouse-iframe"
                   title="Viewer"
+                  loading='lazy'
                   sandbox="allow-scripts allow-same-origin allow-forms"
                 />
               </>
