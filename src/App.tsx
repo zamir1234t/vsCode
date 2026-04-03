@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import * as monaco from 'monaco-editor';
-import pako from 'pako';
 import './App.css';
 import {getProxyUrl} from './Treasure/Treasure1'
-
 import warehouseRawData from './json/Warehouse.json';
+import {  decodeFromHash } from './Treasure/Treasure2'
 
 interface WarehouseItem {
   title: string;
@@ -20,14 +19,6 @@ const DEFAULT = `// Твой код здесь\nconst a = 1;\nconsole.log('hello
 
 
 
-function decodeFromHash(hash: string) {
-  try {
-    const bin = atob(hash);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return pako.inflate(bytes, { to: 'string' });
-  } catch { return null; }
-}
 
 function createWorker() {
   const workerCode = `
@@ -124,15 +115,17 @@ export default function App() {
   }, [isMobile]);
 
   const runCode = () => {
-    setOutput('');
-    workerRef.current?.terminate();
-    workerRef.current = createWorker();
-    workerRef.current.onmessage = (e) => {
-      const { type, data } = e.data;
-      setOutput(prev => prev + (type === 'error' ? 'ERR: ' : '') + data + '\n');
-    };
-    workerRef.current.postMessage({ code: editorRef.current!.getValue() });
-  };
+  setOutput('');
+  if (workerRef.current) {
+    workerRef.current.terminate();
+    workerRef.current = null;
+  }
+  const w = createWorker();
+  workerRef.current = w;
+  w.onmessage = (e) => { setOutput(e.data); };
+  w.postMessage({ code: editorRef.current!.getValue(), timeout: 3000 });
+};
+
 
   return (
     <div className="app-container">
