@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import * as monaco from 'monaco-editor';
 import './App.css';
 import { getProxyUrl } from './Treasure/Treasure1'
 import warehouseRawData from './json/Warehouse.json';
 import { decodeFromHash } from './Treasure/Treasure2'
 import { applyGhost } from './Treasure/suggestion';
+import { createWorker } from './Treasure/createWorker'
+import { MdOutlineDocumentScanner } from "react-icons/md";
+import Document from './html/document';
+
 
 interface WarehouseItem {
   title: string;
@@ -16,31 +20,16 @@ interface WarehouseData {
 }
 
 const data = warehouseRawData as WarehouseData;
-const DEFAULT = `// Твой код здесь\nconst a = 1;\nconsole.log('hello', a);\n`;
-
-
-
-
-function createWorker() {
-  const workerCode = `
-self.onmessage = async (e) => {
-  const { code, timeout = 3000 } = e.data || {};
-  const send = (msg) => self.postMessage({ type: 'log', data: msg });
-  const sendErr = (msg) => self.postMessage({ type: 'error', data: msg });
-  const console = { log: (...args) => send(args.map(String).join(' ')), error: (...args) => sendErr(args.join(' ')) };
-  try {
-    let finished = false;
-    const runner = new Function('console', \`(async () => { \${code} })().catch(e => { throw e; });\`);
-    const t = setTimeout(() => { if (!finished) { finished = true; self.postMessage({ type: 'error', data: 'Timed out' }); self.close(); } }, timeout);
-    Promise.resolve(runner(console)).then(() => { if (!finished) { finished = true; clearTimeout(t); send('<Finished>'); } }).catch(err => { if (!finished) { finished = true; clearTimeout(t); sendErr(String(err)); } });
-  } catch (err) { sendErr(String(err)); }
-};`;
-  const blob = new Blob([workerCode], { type: 'application/javascript' });
-  const url = URL.createObjectURL(blob);
-  const w = new Worker(url);
-  URL.revokeObjectURL(url);
-  return w;
+const DEFAULT = `// Твой код пример\nconst a = 1;\nfunction arrayFromArgs() {
+  var results = [];
+  for (var i = 0; i < arguments.length; i++) {
+    results.push(arguments[i]);
+  }
+  return results;
 }
+
+var fruits = arrayFromArgs('Apple', 'Orange', 'Banana');
+console.log(fruits);\n`;
 
 export default function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -50,6 +39,7 @@ export default function App() {
   const [output, setOutput] = useState('');
   const [isMobile, setIsMobile] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarVisible, setIsSidebarVisible] = useState(false);
   const [sidebarUrl, setSidebarUrl] = useState<string>('');
 
 
@@ -65,6 +55,7 @@ export default function App() {
     const initialCode = (() => {
       const h = location.hash.slice(1);
       if (h) return decodeFromHash(h) || DEFAULT;
+      localStorage.setItem('draft', DEFAULT);
       return localStorage.getItem('draft') || DEFAULT;
     })();
 
@@ -72,7 +63,7 @@ export default function App() {
       value: initialCode,
       language: 'javascript',
       smoothScrolling: false,
-      quickSuggestions: isMobile ? false : true, 
+      quickSuggestions: isMobile ? false : true,
       scrollbar: {
         alwaysConsumeMouseWheel: false,
       },
@@ -80,10 +71,14 @@ export default function App() {
       automaticLayout: true,
       fontSize: isMobile ? 14 : 16,
       minimap: { enabled: false },
-      wordWrap: 'on'
+      wordWrap: 'on',
+      cursorSmoothCaretAnimation: isMobile ? "off" : "on",
+      stopRenderingLineAfter: 1000,
     });
+    //    console.log(monaco.editor.getModels()[0].getLineContent(1)); // Debug: log first line of model
+    
 
-   
+
 
     editorRef.current.onDidChangeModelContent(() => {
       localStorage.setItem('draft', editorRef.current!.getValue());
@@ -116,17 +111,25 @@ export default function App() {
     workerRef.current.onmessage = (e) => {
       const { type, data } = e.data;
       setOutput(prev => prev + (type === 'error' ? 'ERR: ' : '') + data + '\n');
+      localStorage.setItem('draft', editorRef.current!.getValue());
     };
     workerRef.current.postMessage({ code: editorRef.current!.getValue() });
   };
 
+  // оптимизация для сайтов, блокирующих iframe - вычисляем прокси URL при рендере, избегая синхронных setState в effect
+  const proxiedSidebarUrl = useMemo(() => {
+    return sidebarUrl ? getProxyUrl(sidebarUrl) : '';
+  }, [sidebarUrl]);
+
+
+
   return (
     <div className="app-container">
       <div className="toolbar">
-        <button onClick={runCode} className="btn btn-primary">▶ Run</button>
-        <button onClick={() => setIsSidebarOpen(true)} className="btn">📦 Склад</button>
+        <button onClick={runCode} className="btn btn-primary text-nowrap">▶ Run</button>
+        <button onClick={() => setIsSidebarOpen(true)} className="btn text-break ">📦 Склад документов</button>
+        <button className="btn " onClick={() => setIsSidebarVisible(true)}><MdOutlineDocumentScanner /> документация об обновлении  </button>
       </div>
-
       <div className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
         <button className="close-btn" onClick={() => setIsSidebarOpen(false)}>×</button>
         <div className="sidebar-content">
@@ -135,8 +138,8 @@ export default function App() {
             {data.data.map((item, index) => (
               <button
                 key={index}
-                className="tag-btn"
-                onClick={() => setSidebarUrl(getProxyUrl(item.url))}
+                className={`tag-btn ${sidebarUrl === item.url ? 'active' : ''}`}
+                onClick={() => setSidebarUrl(item.url)}
               >
                 {item.title}
               </button>
@@ -144,7 +147,7 @@ export default function App() {
           </div>
 
           <div className="viewer-section">
-            {sidebarUrl ? (
+            {isSidebarOpen && proxiedSidebarUrl ? (
               <>
                 <div className="viewer-header">
                   <a href={sidebarUrl} target="_blank" rel="noreferrer">
@@ -152,21 +155,35 @@ export default function App() {
                   </a>
                 </div>
                 <iframe
-                  src={sidebarUrl}
+                  src={proxiedSidebarUrl}
+                  // Добавляем key, чтобы при смене ссылки iframe пересоздавался "на чистую"
+                  // Add key to force iframe remount when the URL changes
                   className="warehouse-iframe"
                   title="Viewer"
-                  loading='lazy'
+                  loading="lazy"
+                  // Позволяем сайту внутри iframe работать полноценно
                   sandbox="allow-scripts allow-same-origin allow-forms"
                 />
               </>
             ) : (
-              <div className="placeholder">Выберите элемент из списка выше</div>
+              <div className="placeholder">
+                {isSidebarOpen ? "Выберите элемент из списка выше" : ""}
+              </div>
             )}
           </div>
         </div>
       </div>
+      <div className="sidebar-visibility">
 
+          <div className={`local ${isSidebarVisible ? 'visible' : ''}`}>
+            <button className='close-button' onClick={() => setIsSidebarVisible(false)}>×</button>
+           <h3>Документация</h3>
+           <Document />
+          </div>
+
+      </div>
       {isSidebarOpen && <div className="overlay" onClick={() => setIsSidebarOpen(false)}></div>}
+      {isSidebarVisible && <div className="overlays" onClick={() => setIsSidebarVisible(false)}></div>}
 
       <div className="workspace">
         <div ref={containerRef} className="editor-pane" />

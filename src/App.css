@@ -248,10 +248,7 @@ body {
   display: flex;
   overflow: hidden;
 }
-.editor-pane {
-  flex: 1;
-  height: 100%;
-}
+
 .console-pane {
   width: 300px;
   background: #1e1e1e;
@@ -286,6 +283,8 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
+  overflow-y: auto; 
+  height: 100%;
 }
 .close-btn {
   position: absolute;
@@ -326,6 +325,13 @@ body {
   border-radius: 8px;
   overflow: hidden;
   background: #000;
+  flex-shrink: 0; 
+  min-height: 500px; 
+  margin-top: 20px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
 }
 .warehouse-iframe {
   width: 100%;
@@ -353,6 +359,57 @@ body {
   font-style: italic;
 }
 
+.local {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 500px;
+  height: 100%;
+  background: #1e1e1e;
+  z-index: 9999;
+  overflow: hidden;
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.5);
+  transform: translateX(100%);
+  opacity: 0;
+  transition:
+    transform 300ms ease,
+    opacity 300ms ease;
+  border-left: 1px solid transparent;
+  padding: 60px 20px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-wrap: wrap;
+}
+.local.visible {
+  transform: translateX(0);
+  opacity: 1;
+  border-left-color: #444;
+}
+
+
+
+.close-button {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 30px;
+  background: none;
+  border: none;
+  color: #ccc;
+  cursor: pointer;
+}
+
+.overlays {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+}
+
 @media (max-width: 768px) {
   .sidebar.open {
     width: 100%;
@@ -365,5 +422,14 @@ body {
     height: 30%;
     border-left: none;
     border-top: 1px solid #333;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .local.visible {
+    width: 100%;
+    border-left-color: transparent;
+    border-top: 1px solid #444;
   }
 }

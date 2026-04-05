@@ -2,12 +2,12 @@
     "meta": {},
     "data": [
         {
-            "title": "javascript documentation",
-            "url": "https://getbootstrap.com/docs/5.3/utilities/borders/#sass-maps"
+            "title": "bootstrap documentation",
+            "url": "https://getbootstrap.com/"
         },
         {
             "title": "javascript map documentation",
-            "url": "https://developers.google.com/maps/documentation/javascript/add-google-map?hl=ru"
+            "url": "https://www.javascripttutorial.net/javascript-map/"
         },
         {
             "title":"javascript map documentation",
@@ -15,15 +15,19 @@
         },
         {
             "title":"javascript filter documentation",
-            "url":"https://www.geeksforgeeks.org/javascript/javascript-array-filter-method/"
+            "url":"https://www.javascripttutorial.net/javascript-array-filter/"
         },
         {
             "title":"javascript reverse method documentation",
-            "url":"https://www.geeksforgeeks.org/javascript/reverse-an-array-in-javascript/"
+            "url":"https://www.javascripttutorial.net/javascript-array-reverse/"
         },
         {
             "title":"javascript from method documentation",
             "url":"https://www.javascripttutorial.net/array-from/"
+        },
+        {
+            "title":"javascript push method documentation",
+            "url":"https://www.javascripttutorial.net/javascript-array-push/"
         }
     ]
 }
